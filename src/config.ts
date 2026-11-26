@@ -3,6 +3,10 @@ export interface CosmosSettings {
   linkOpacity: number;
   motion: number;
   glow: number;
+  lavaGlow: boolean;
+  lavaGlowIntensity: number;
+  lavaShell: boolean;
+  wander: number;
   clusterSpread: number;
   maxNodes: number;
   showOrphans: boolean;
@@ -14,6 +18,7 @@ export interface CosmosSettings {
 }
 export const DEFAULT_SETTINGS: CosmosSettings = {
   nodeSize: 1, linkOpacity: 0.15, motion: 0.65, glow: 0.8,
+  lavaGlow: false, lavaGlowIntensity: 0.9, lavaShell: false, wander: 0.45,
   clusterSpread: 1, maxNodes: 2000, showOrphans: true,
   autoRotate: true, reducedMotion: false, background: "theme",
   palette: "aurora", folderColors: {},
@@ -27,13 +32,13 @@ export function sanitizeSettings(value: unknown): CosmosSettings {
   const source = value && typeof value === "object" && !Array.isArray(value)
     ? value as Record<string, unknown> : {};
   const settings = { ...DEFAULT_SETTINGS };
-  const ranges = { nodeSize: [0.4, 2.5], linkOpacity: [0, 0.6], motion: [0, 2], glow: [0, 2], clusterSpread: [0.5, 2], maxNodes: [100, 10000] };
+  const ranges = { nodeSize: [0.4, 2.5], linkOpacity: [0, 0.6], motion: [0, 2], glow: [0, 2], clusterSpread: [0.5, 2], maxNodes: [100, 10000], lavaGlowIntensity: [0, 2], wander: [0, 3] };
   for (const key of Object.keys(ranges) as (keyof typeof ranges)[]) {
     const number = source[key], [min, max] = ranges[key];
     if (typeof number === "number" && Number.isFinite(number)) settings[key] = Math.min(max, Math.max(min, number));
   }
   settings.maxNodes = Math.round(settings.maxNodes);
-  for (const key of ["showOrphans", "autoRotate", "reducedMotion"] as const) {
+  for (const key of ["showOrphans", "autoRotate", "reducedMotion", "lavaGlow", "lavaShell"] as const) {
     if (typeof source[key] === "boolean") settings[key] = source[key];
   }
   if (source.background === "theme" || source.background === "light" || source.background === "dark") settings.background = source.background;

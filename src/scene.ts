@@ -3,6 +3,9 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { PALETTES, type CosmosSettings } from "./config";
 import { hash, type GraphData } from "./graph";
 import { cameraFitScale, createLayout, samplePosition, type Layout } from "./layout";
+import { LavaGlowLayer } from "../demo/lava/lava-glow";
+import { noteWander } from "../demo/lava/motion";
+import { lavaFolders } from "./lava-folders";
 
 export const MAX_EDGES = 18000;
 export interface CameraState { position: number[]; target: number[]; fitScale: number }
@@ -55,6 +58,7 @@ export class CosmosScene {
   private halos: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private haze: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private pulses: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  private lavaGlow?: LavaGlowLayer;
   private selection: THREE.Mesh;
   private edges: [number, number][];
   private tooltip: HTMLDivElement;
@@ -226,6 +230,12 @@ export class CosmosScene {
     const relayout = settings.clusterSpread !== this.settings.clusterSpread;
     this.settings = { ...settings, folderColors: { ...settings.folderColors } };
     if (relayout) this.layout = createLayout(this.data, settings.clusterSpread);
+    if (this.lavaGlow) {
+      this.world.remove(this.lavaGlow.group);
+      this.lavaGlow.dispose();
+    }
+    this.lavaGlow = new LavaGlowLayer(lavaFolders(this.data.folders, this.layout.centers, settings));
+    this.world.add(this.lavaGlow.group);
     this.colors = this.data.nodes.map(node => new THREE.Color(folderColor(node.folder, settings)));
     this.applyTheme();
     const lineColors = this.links.geometry.getAttribute("color");
@@ -290,6 +300,8 @@ export class CosmosScene {
     const haloSize = this.halos.geometry.getAttribute("size");
     for (let i = 0; i < this.data.nodes.length; i++) {
       const position = samplePosition(this.layout, i, this.time, intensity);
+      const wander = noteWander(this.time, this.layout.points[i].phase, this.reduced ? 0 : this.settings.wander);
+      for (let axis = 0; axis < 3; axis++) position[axis] += wander[axis];
       this.positions.set(position, i * 3);
       const radius = this.settings.nodeSize * (0.38 + Math.min(1.3, Math.log1p(this.data.nodes[i].degree) * 0.18)) * breath;
       this.dummy.position.set(...position);
@@ -309,6 +321,11 @@ export class CosmosScene {
     for (const name of ["position", "color", "size"]) this.halos.geometry.getAttribute(name).needsUpdate = true;
     this.halos.material.uniforms.strength.value = this.settings.glow * (this.dark ? 0.4 : 0.25) * (1 + this.intensity * 1.1);
     this.haze.material.uniforms.strength.value = this.settings.glow * (this.dark ? 0.09 : 0.045) * (1 + this.intensity);
+    this.lavaGlow?.update({
+      camera: this.camera, time: this.time, intensity: this.settings.lavaGlowIntensity,
+      enabled: this.settings.lavaGlow, selectedFolder: -1, lightTheme: !this.dark,
+      action: this.intensity, viewportHeight: this.container.clientHeight * this.renderer.getPixelRatio(),
+    });
     const linkPositions = this.links.geometry.getAttribute("position");
     this.edges.forEach(([a, b], i) => {
       linkPositions.setXYZ(i * 2, this.positions[a * 3], this.positions[a * 3 + 1], this.positions[a * 3 + 2]);

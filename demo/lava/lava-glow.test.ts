@@ -49,3 +49,16 @@ test("tiny particles use light-theme blending without changing folder positions"
   glow.update(options);
   expect(plane.material.blending).toBe(THREE.AdditiveBlending);
 });
+
+test("disposing a glow layer releases its geometry and material", () => {
+  const glow = new LavaGlowLayer(folders);
+  const points = glow.group.children[0] as THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
+  let geometryDisposed = false;
+  let materialDisposed = false;
+  points.geometry.addEventListener("dispose", () => { geometryDisposed = true; });
+  points.material.addEventListener("dispose", () => { materialDisposed = true; });
+  glow.dispose();
+  expect(geometryDisposed).toBe(true);
+  expect(materialDisposed).toBe(true);
+  expect(glow.group.children.length).toBe(0);
+});

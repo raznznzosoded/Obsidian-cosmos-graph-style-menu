@@ -113,4 +113,13 @@ export class LavaGlowLayer {
       }
     });
   }
+
+  dispose(): void {
+    for (const { points } of this.layers) {
+      points.geometry.dispose();
+      points.material.dispose();
+    }
+    this.layers = [];
+    this.group.clear();
+  }
 }
