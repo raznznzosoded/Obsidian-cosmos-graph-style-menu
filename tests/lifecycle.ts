@@ -27,6 +27,12 @@ try {
     initialVisible: false,
     onSelect: () => undefined, onFilter: () => undefined, onSettings: async () => undefined,
   });
+  const hide = host.querySelector<HTMLButtonElement>(".cosmos-hide-ui");
+  assert(!!hide, "Hide interface control is available");
+  hide!.click();
+  assert(panel.root.classList.contains("cosmos-ui-hidden") && hide!.textContent === "+", "Hide leaves compact restore control");
+  document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape" }));
+  assert(!panel.root.classList.contains("cosmos-ui-hidden"), "Escape restores controls");
   panel.setData(graph(1));
   assert(renders === 0 && rafs === 0 && host.querySelectorAll("canvas").length === 0, "Initially hidden graph does not create/render/schedule a GPU scene");
   panel.setVisible(true);

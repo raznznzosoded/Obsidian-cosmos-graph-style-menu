@@ -49,12 +49,22 @@ export class CosmosPanel {
   private searchTimer = 0;
   private settingsTimer = 0;
   private disposed = false;
+  private hideUiButton: HTMLButtonElement;
+  private onEscape = (event: KeyboardEvent) => {
+    if (event.key === "Escape" && this.root.classList.contains("cosmos-ui-hidden")) {
+      event.preventDefault();
+      this.setUiHidden(false);
+    }
+  };
   private inspectorInputs = new Map<keyof CosmosSettings, HTMLInputElement | HTMLSelectElement>();
 
   constructor(host: HTMLElement, settings: CosmosSettings, private options: PanelOptions) {
     this.visible = options.initialVisible ?? true;
     this.settings = sanitizeSettings(settings);
     host.appendChild(this.root);
+    this.hideUiButton = button("Скрыть интерфейс", () => this.setUiHidden(!this.root.classList.contains("cosmos-ui-hidden")), "cosmos-hide-ui");
+    this.root.append(this.hideUiButton);
+    this.root.ownerDocument.addEventListener("keydown", this.onEscape);
     const toolbar = el("header", "cosmos-toolbar");
     toolbar.append(el("span", "cosmos-title", "Folder Cosmos"));
     const filters = el("div", "cosmos-filters");
@@ -120,6 +130,14 @@ export class CosmosPanel {
     this.stats.setAttribute("aria-live", "polite");
     footer.append(this.stats, this.mode, el("span", "cosmos-hint", "Тянуть — вращать · Колесо — масштаб · Клик — открыть"));
     this.root.append(footer);
+  }
+
+  private setUiHidden(hidden: boolean): void {
+    this.root.classList.toggle("cosmos-ui-hidden", hidden);
+    this.hideUiButton.textContent = hidden ? "+" : "Скрыть интерфейс";
+    this.hideUiButton.setAttribute("aria-label", hidden ? "Показать интерфейс" : "Скрыть интерфейс");
+    this.hideUiButton.setAttribute("aria-expanded", String(!hidden));
+    this.hideUiButton.focus({ preventScroll: true });
   }
 
   setFolders(folders: string[]): void {
@@ -288,6 +306,8 @@ export class CosmosPanel {
       ["nodeSize", "Размер точек", 0.4, 2.5, 0.1],
       ["glow", "Свечение", 0, 2, 0.1],
       ["motion", "Движение", 0, 2, 0.05],
+      ["wander", "Блуждание заметок", 0, 3, 0.05],
+      ["lavaGlowIntensity", "Яркость лава-частиц", 0, 2, 0.1],
       ["linkOpacity", "Видимость связей", 0, 0.6, 0.02],
       ["clusterSpread", "Расстояние кластеров", 0.5, 2, 0.1],
     ] as const) {
@@ -298,7 +318,7 @@ export class CosmosPanel {
       this.inspectorInputs.set(key, input);
       label.append(input); this.inspector.append(label);
     }
-    for (const [key, name] of [["autoRotate", "Вращать камеру"], ["reducedMotion", "Уменьшить движение"]] as const) {
+    for (const [key, name] of [["autoRotate", "Вращать камеру"], ["reducedMotion", "Уменьшить движение"], ["lavaGlow", "Лава-частицы"], ["lavaShell", "Жидкая оболочка (до 8 папок)"]] as const) {
       const label = el("label", "cosmos-setting cosmos-toggle", name), input = el("input", "");
       input.type = "checkbox"; input.checked = this.settings[key];
       input.addEventListener("change", () => { this.settings[key] = input.checked; this.persist(); });
@@ -308,6 +328,7 @@ export class CosmosPanel {
   }
   dispose(): void {
     this.disposed = true;
+    this.root.ownerDocument.removeEventListener("keydown", this.onEscape);
     window.clearTimeout(this.searchTimer);
     // Persist a last slider change even if the view is closed before the debounce expires.
     if (this.settingsTimer) {

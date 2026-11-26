@@ -6,6 +6,7 @@ import { cameraFitScale, createLayout, samplePosition, type Layout } from "./lay
 import { LavaGlowLayer } from "../demo/lava/lava-glow";
 import { noteWander } from "../demo/lava/motion";
 import { lavaFolders } from "./lava-folders";
+import { LavaShells } from "./lava-shell";
 
 export const MAX_EDGES = 18000;
 export interface CameraState { position: number[]; target: number[]; fitScale: number }
@@ -59,6 +60,7 @@ export class CosmosScene {
   private haze: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private pulses: THREE.Points<THREE.BufferGeometry, THREE.ShaderMaterial>;
   private lavaGlow?: LavaGlowLayer;
+  private lavaShells?: LavaShells;
   private selection: THREE.Mesh;
   private edges: [number, number][];
   private tooltip: HTMLDivElement;
@@ -234,8 +236,15 @@ export class CosmosScene {
       this.world.remove(this.lavaGlow.group);
       this.lavaGlow.dispose();
     }
-    this.lavaGlow = new LavaGlowLayer(lavaFolders(this.data.folders, this.layout.centers, settings));
+    if (this.lavaShells) {
+      this.world.remove(this.lavaShells.group);
+      this.lavaShells.dispose();
+    }
+    const folders = lavaFolders(this.data.folders, this.layout.centers, settings);
+    this.lavaGlow = new LavaGlowLayer(folders);
+    this.lavaShells = settings.lavaShell ? new LavaShells(folders) : undefined;
     this.world.add(this.lavaGlow.group);
+    if (this.lavaShells) this.world.add(this.lavaShells.group);
     this.colors = this.data.nodes.map(node => new THREE.Color(folderColor(node.folder, settings)));
     this.applyTheme();
     const lineColors = this.links.geometry.getAttribute("color");
@@ -326,6 +335,7 @@ export class CosmosScene {
       enabled: this.settings.lavaGlow, selectedFolder: -1, lightTheme: !this.dark,
       action: this.intensity, viewportHeight: this.container.clientHeight * this.renderer.getPixelRatio(),
     });
+    this.lavaShells?.update(this.settings.lavaShell, this.time, this.intensity);
     const linkPositions = this.links.geometry.getAttribute("position");
     this.edges.forEach(([a, b], i) => {
       linkPositions.setXYZ(i * 2, this.positions[a * 3], this.positions[a * 3 + 1], this.positions[a * 3 + 2]);

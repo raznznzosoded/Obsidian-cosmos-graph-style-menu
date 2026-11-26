@@ -26,6 +26,12 @@
 }
 .folder-cosmos *, .folder-cosmos *::before, .folder-cosmos *::after { box-sizing: border-box; }
 .folder-cosmos [hidden] { display: none !important; }
+.folder-cosmos .cosmos-hide-ui { position: absolute; right: 12px; bottom: 8px; z-index: 5; background: var(--cosmos-panel); }
+.folder-cosmos.cosmos-ui-hidden .cosmos-hide-ui { top: 12px; bottom: auto; width: 32px; height: 32px; min-height: 32px; padding: 0; }
+.folder-cosmos.cosmos-ui-hidden .cosmos-toolbar,
+.folder-cosmos.cosmos-ui-hidden .cosmos-legend,
+.folder-cosmos.cosmos-ui-hidden .cosmos-inspector,
+.folder-cosmos.cosmos-ui-hidden .cosmos-footer { display: none; }
 .folder-cosmos ::selection { background: var(--cosmos-accent); color: var(--cosmos-on-accent); }
 .folder-cosmos :focus-visible { outline: 2px solid var(--cosmos-accent); outline-offset: 3px; }
 .folder-cosmos input, .folder-cosmos select, .folder-cosmos button {
