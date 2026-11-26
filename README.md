@@ -203,6 +203,9 @@ GitHub Actions собирает релиз по тегу: запускает т�
 4. После успешной проверки плагин появится в каталоге и станет доступен для
    установки внутри Obsidian.
 
+Подробный чек-лист, включая проверку публичной видимости репозитория:
+[docs/COMMUNITY-SUBMISSION.md](docs/COMMUNITY-SUBMISSION.md).
+
 Официальные требования:
 [Developer policies](https://docs.obsidian.md/Developer+policies) и
 [Submission requirements](https://docs.obsidian.md/Plugins/Releasing/Submission+requirements+for+plugins).
