@@ -1,0 +1,15 @@
+{
+  "surface": "Folder Cosmos Obsidian view",
+  "mode": "operate",
+  "colors": {
+    "background": "var(--background-primary)",
+    "panel": "var(--background-secondary)",
+    "text": "var(--text-normal)",
+    "muted": "var(--text-muted)",
+    "accent": "var(--interactive-accent)",
+    "border": "var(--background-modifier-border)"
+  },
+  "type": { "family": "var(--font-interface, system-ui, sans-serif)", "bodyPx": 13, "lineHeight": 1.5 },
+  "layout": { "controlHeightPx": 32, "panelOffsetPx": 16, "legendWidthPx": 204, "inspectorWidthPx": 264, "narrowContainerPx": 700 },
+  "motion": { "reducedMotion": "system-or-plugin", "actionTransition": "exponential damping" }
+}

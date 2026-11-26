@@ -1,0 +1,30 @@
+{
+  "name": "obsidian-folder-cosmos",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local, folder-clustered 3D graph for Obsidian.",
+  "scripts": {
+    "build": "bun run typecheck && bun esbuild.config.mjs",
+    "typecheck": "bun node_modules/typescript/bin/tsc --noEmit",
+    "dev": "bun esbuild.config.mjs --watch",
+    "demo": "bun scripts/demo.mjs",
+    "demo:export": "bun scripts/export-demo.mjs",
+    "demo:lava": "bun scripts/export-lava.mjs",
+    "preview:build": "bun run demo:export && bun run demo:lava && bun scripts/export-preview.mjs",
+    "test:lava-render:build": "bun scripts/check-lava-render.mjs",
+    "test:lava-ui:build": "bun scripts/check-lava-ui.mjs",
+    "test:lifecycle:build": "bun scripts/check-lifecycle.mjs",
+    "test": "bun test",
+    "package": "bun run build && python3 scripts/package.py"
+  },
+  "dependencies": {
+    "three": "^0.180.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/three": "^0.180.0",
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.8.7",
+    "typescript": "^5.9.0"
+  }
+}

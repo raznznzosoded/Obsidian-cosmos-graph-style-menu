@@ -1,0 +1,10 @@
+{
+  "id": "folder-cosmos",
+  "name": "Folder Cosmos",
+  "version": "1.0.0",
+  "minAppVersion": "1.8.0",
+  "description": "Explore your notes in a living 3D graph, clustered by folder, with customizable colors and an animated Action mode.",
+  "author": "raznznzosoded",
+  "authorUrl": "https://github.com/raznznzosoded",
+  "isDesktopOnly": true
+}

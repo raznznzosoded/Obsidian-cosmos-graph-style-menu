@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Folder Cosmos — Лава · эксперимент</title>
+  <style>/* COSMOS_STYLES */</style>
+  <style>
+    :root { color-scheme: dark; font-family: system-ui, sans-serif; }
+    body { --background-primary:#10131c;--background-secondary:#1b202c;--text-normal:#e9edf7;--text-muted:#adb8d0;--background-modifier-border:#354057;--background-modifier-hover:#303a51;--interactive-accent:#7050c5;--text-on-accent:#fff;margin:0;height:100dvh;color:var(--text-normal);background:var(--background-primary); }
+    body.theme-light { color-scheme:light;--background-primary:#eef0f7;--background-secondary:#fff;--text-normal:#252d42;--text-muted:#56627d;--background-modifier-border:#d2d9e8;--background-modifier-hover:#e7ebf4;--interactive-accent:#7050c5; }
+    .lava-meta { font-size:12px;color:var(--text-muted); }
+    .lava-layout { display:flex;flex:1;min-height:0; }
+    .lava-sidebar { width:220px;flex:0 0 220px;padding:20px 16px;background:var(--background-secondary);border-right:1px solid var(--background-modifier-border);overflow:auto;scrollbar-width:thin;scrollbar-color:var(--background-modifier-border) transparent; }
+    .lava-sidebar h2 { font-size:13px;margin:0 0 14px;font-weight:600; }
+    .lava-controls { margin-top:28px;padding-top:20px;border-top:1px solid var(--background-modifier-border); }
+    .lava-label { display:flex;justify-content:space-between;gap:12px;margin-bottom:8px; }
+    .lava-label output { font-variant-numeric:tabular-nums;color:var(--text-muted); }
+    .lava-sidebar label { display:block;font-size:12px;margin-bottom:20px; }
+    .lava-sidebar input[type="range"] { display:block;width:100%;margin:0; }
+    .lava-sidebar .lava-toggle { display:flex;align-items:center;justify-content:space-between; }
+    .folder-cosmos .lava-folder { display:flex;width:100%;align-items:center;gap:10px;padding:7px 4px;text-align:left; }
+    .lava-folder .cosmos-folder-count { margin-left:auto; }
+    .lava-swatch { width:9px;height:9px;border-radius:50%;flex-shrink:0; }
+    #lava-stage { flex:1;min-width:0;position:relative;overflow:hidden; }
+    #lava-stage canvas { display:block;cursor:grab;touch-action:none; }
+    #lava-stage canvas:active { cursor:grabbing; }
+    .lava-description { line-height:1.65;color:var(--text-muted);font-size:12px;margin-top:24px; }
+    .lava-description a { color:var(--text-normal);text-underline-offset:3px; }
+    #lava-status { min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+    .lava-tip { color:var(--text-muted);font-size:11px;margin-left:auto; }
+    .lava-languages { display:flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--background-modifier-border);border-radius:6px; }
+    .folder-cosmos .lava-languages .cosmos-button { min-height:26px;padding:2px 7px;font-size:11px; }
+    .folder-cosmos .lava-languages .cosmos-button[aria-pressed="true"] { background:var(--interactive-accent);color:var(--text-on-accent); }
+    .lava-ui-hidden > .cosmos-toolbar,.lava-ui-hidden > .cosmos-footer,.lava-ui-hidden .lava-sidebar { display:none !important; }
+    .folder-cosmos.lava-ui-hidden > #lava-toggle-ui { position:absolute;top:14px;right:14px;z-index:10;display:flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;font-size:23px;line-height:1;background:var(--background-secondary);border:1px solid var(--background-modifier-border);box-shadow:0 4px 16px rgb(0 0 0 / 16%); }
+    .lava-ui-hidden #lava-stage { min-height:0; }
+    @container (max-width:700px) {
+      .lava-meta { width:100%; }
+      .lava-sidebar { width:160px;flex-basis:160px;padding:14px 10px; }
+      .lava-description,.lava-tip { display:none; }
+      .cosmos-title { width:auto; }
+      .cosmos-actions { width:auto; }
+      .cosmos-folder-select { flex:1; }
+      .lava-label { gap:4px; }
+    }
+    @container (max-width:430px) {
+      .lava-layout { flex-direction:column-reverse; }
+      .lava-sidebar { width:100%;flex:0 0 auto;max-height:230px;border-right:0;border-top:1px solid var(--background-modifier-border); }
+      #lava-folders { display:flex;flex-wrap:wrap;gap:4px; }
+      .folder-cosmos .lava-folder { width:auto; }
+      .lava-controls { display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px;padding-top:12px; }
+      .lava-controls h2 { grid-column:1/-1;margin-bottom:0; }
+      .lava-sidebar label { margin-bottom:0; }
+      #lava-stage { min-height:210px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="folder-cosmos">
+    <header id="lava-toolbar" class="cosmos-toolbar">
+      <span class="cosmos-title" data-i18n="name">Folder Cosmos · Лава</span>
+      <span class="lava-meta" data-i18n="demo">Эксперимент · демонстрационные заметки</span>
+      <select id="lava-folder" class="cosmos-folder-select" data-i18n-aria="chooseFolder" aria-label="Выбрать группу"><option value="-1" data-i18n="allFolders">Все группы</option></select>
+      <div class="cosmos-actions">
+        <button type="button" id="lava-action" class="cosmos-button cosmos-action" aria-pressed="false" data-i18n="action">Действие</button>
+        <button type="button" id="lava-pause" class="cosmos-button" aria-pressed="false">Пауза</button>
+        <button type="button" id="lava-reset" class="cosmos-button" data-i18n="reset">Вернуть камеру</button>
+        <button type="button" id="lava-theme" class="cosmos-button">Светлая тема</button>
+        <div class="lava-languages" role="group" data-i18n-aria="language" aria-label="Язык интерфейса">
+          <button type="button" id="lava-eng" class="cosmos-button" data-lava-language="en" aria-pressed="false" aria-label="English">ENG</button>
+          <button type="button" id="lava-rus" class="cosmos-button" data-lava-language="ru" aria-pressed="true" aria-label="Русский">RUS</button>
+        </div>
+        <button type="button" id="lava-toggle-ui" class="cosmos-button" aria-expanded="true" aria-controls="lava-toolbar lava-sidebar lava-footer">Скрыть интерфейс</button>
+      </div>
+    </header>
+    <div class="lava-layout">
+      <aside id="lava-sidebar" class="lava-sidebar" data-i18n-aria="sidebar" aria-label="Группы и оформление">
+        <h2 data-i18n="folders">Папки</h2>
+        <div id="lava-folders"></div>
+        <div class="lava-controls">
+          <h2 data-i18n="appearance">Свет и движение</h2>
+          <label class="lava-toggle"><span data-i18n="lavaGlow">Лава-частицы</span><input id="lava-aura-enable" type="checkbox"></label>
+          <label><span class="lava-label"><span data-i18n="lavaGlowIntensity">Яркость лава-частиц</span><output id="lava-aura-strength-value">0.9</output></span><input id="lava-aura-strength" data-i18n-aria="lavaGlowIntensity" aria-label="Яркость лава-частиц" type="range" min="0" max="2" step="0.05" value="0.9" disabled></label>
+          <label><span class="lava-label"><span data-i18n="wander">Блуждание точек</span><output id="lava-wander-value">0.45</output></span><input id="lava-wander" data-i18n-aria="wanderAria" aria-label="Сила хаотичного движения заметок" type="range" min="0" max="3" step="0.05" value="0.45"></label>
+          <label><span class="lava-label"><span data-i18n="glow">Свечение частиц</span><output id="lava-glow-value">0.85</output></span><input id="lava-glow" data-i18n-aria="glow" aria-label="Свечение частиц" type="range" min="0" max="2" step="0.05" value="0.85"></label>
+          <label><span class="lava-label"><span data-i18n="highlights">Блики</span><output id="lava-highlights-value">1.65</output></span><input id="lava-highlights" data-i18n-aria="highlightsAria" aria-label="Сила бликов" type="range" min="0.3" max="3" step="0.05" value="1.65"></label>
+          <label><span class="lava-label"><span data-i18n="density">Плотность оболочки</span><output id="lava-opacity-value">0.38</output></span><input id="lava-opacity" data-i18n-aria="density" aria-label="Плотность оболочки" type="range" min="0.08" max="0.75" step="0.01" value="0.38"></label>
+          <label><span class="lava-label"><span data-i18n="flow">Течение</span><output id="lava-speed-value">0.8</output></span><input id="lava-speed" data-i18n-aria="flowAria" aria-label="Скорость течения" type="range" min="0" max="2" step="0.05" value="0.8"></label>
+          <label class="lava-toggle"><span data-i18n="shell">Жидкая оболочка</span><input id="lava-show" type="checkbox"></label>
+        </div>
+        <p class="lava-description" data-i18n="cloudDescription">Каждая папка — текущее облако светящихся частиц. Шары заметок слегка и независимо блуждают. При нуле блуждание отключено; само облако продолжает течь.</p>
+        <p class="lava-description" data-i18n="shellDescription">Жидкая оболочка — дополнительный эффект. Включите её, если хочется глянцевых сгустков.</p>
+        <p class="lava-description" data-i18n="lavaGlowDescription">Лава-частицы — отдельные маленькие огоньки: они медленно движутся и мягко переливаются возле каждой группы. Без большого цветного облака или оболочки.</p>
+        <p class="lava-description"><span data-i18n="prototype">Это визуальная проба, не новая сборка плагина.</span> <a href="cosmos-demo.html" data-i18n="original">Открыть первую версию</a>.</p>
+      </aside>
+      <section id="lava-stage" data-i18n-aria="graph" aria-label="Объёмный граф"><div id="lava-tooltip" class="cosmos-tooltip" hidden></div></section>
+    </div>
+    <footer id="lava-footer" class="cosmos-footer"><span id="lava-status" role="status">720 заметок · 5 папок · демоданные</span><span id="lava-mode">Медленное течение</span><span class="lava-tip" data-i18n="navigation">Тянуть — вращать · Колесо — масштаб · Клик — выбрать точку</span></footer>
+  </main>
+  <script>/* LAVA_SCRIPT */</script>
+</body>
+</html>

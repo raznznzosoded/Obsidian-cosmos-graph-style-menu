@@ -1,0 +1,9 @@
+node_modules/
+main.js
+dist/
+*.zip
+!downloads/*.zip
+.impeccable/review/
+.impeccable/recapture/
+docs/progress.md
+docs/superpowers/
