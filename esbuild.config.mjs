@@ -9,6 +9,7 @@ const options = {
   outfile: "main.js",
   logLevel: "info",
   minify: true,
+  legalComments: "eof",
 };
 if (process.argv.includes("--watch")) {
   const context = await esbuild.context(options);

@@ -101,7 +101,8 @@ export class CosmosScene {
     canvas.className = "cosmos-canvas";
     canvas.setAttribute("aria-label", "3D-граф заметок. Перетаскивайте для вращения, используйте колесо для масштаба. Список заметок доступен в панели папок.");
     this.container.appendChild(canvas);
-    this.tooltip = document.createElement("div");
+    // Shared with the standalone browser demo, where Obsidian's createEl is unavailable.
+    this.tooltip = this.container.ownerDocument.createElement("div");
     this.tooltip.className = "cosmos-tooltip";
     this.tooltip.hidden = true;
     this.container.appendChild(this.tooltip);
@@ -160,9 +161,9 @@ export class CosmosScene {
     this.world.add(this.selection);
     this.motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     this.motionQuery.addEventListener("change", this.onMotion);
-    document.addEventListener("visibilitychange", this.onVisibility);
+    this.container.ownerDocument.addEventListener("visibilitychange", this.onVisibility);
     this.cleanup.push(() => this.motionQuery.removeEventListener("change", this.onMotion));
-    this.cleanup.push(() => document.removeEventListener("visibilitychange", this.onVisibility));
+    this.cleanup.push(() => this.container.ownerDocument.removeEventListener("visibilitychange", this.onVisibility));
 
     const listen = <K extends keyof HTMLElementEventMap>(type: K, handler: (event: HTMLElementEventMap[K]) => void) => {
       canvas.addEventListener(type, handler);
@@ -199,7 +200,7 @@ export class CosmosScene {
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(container);
     this.themeObserver = new MutationObserver(() => { this.applyTheme(); this.render(); });
-    this.themeObserver.observe(document.body, { attributes: true, attributeFilter: ["class", "style"] });
+    this.themeObserver.observe(this.container.ownerDocument.body, { attributes: true, attributeFilter: ["class", "style"] });
     this.updateSettings(settings);
     this.resize();
     this.syncAnimation();
@@ -252,7 +253,7 @@ export class CosmosScene {
     if (this.settings.background === "dark") background.set("#10131b");
     else if (this.settings.background === "light") background.set("#f5f6fa");
     else {
-      background.set(document.body.classList.contains("theme-dark") ? "#17191f" : "#f7f7fa");
+      background.set(this.container.ownerDocument.body.classList.contains("theme-dark") ? "#17191f" : "#f7f7fa");
       if (themeColor && CSS.supports("color", themeColor)) background.setStyle(themeColor);
     }
     this.dark = background.getHSL({ h: 0, s: 0, l: 0 }).l < 0.35;
@@ -358,12 +359,12 @@ export class CosmosScene {
     this.updateSelection();
   }
   private render(): void {
-    if (!this.renderer || this.disposed || !this.visible || document.hidden) return;
+    if (!this.renderer || this.disposed || !this.visible || this.container.ownerDocument.hidden) return;
     this.renderer.render(this.world, this.camera);
   }
   private tick = (now: number): void => {
     this.frame = 0;
-    if (this.disposed || !this.visible || document.hidden) return;
+    if (this.disposed || !this.visible || this.container.ownerDocument.hidden) return;
     const dt = this.lastTime ? Math.min((now - this.lastTime) / 1000, 0.05) : 0;
     this.lastTime = now;
     if (!this.paused && !this.reduced) {
@@ -376,24 +377,24 @@ export class CosmosScene {
     this.controls.update(dt);
     if (now - this.lastPick > 100) { this.pick(); this.lastPick = now; }
     this.render();
-    if (!this.paused && !this.reduced) this.frame = requestAnimationFrame(this.tick);
+    if (!this.paused && !this.reduced) this.frame = window.requestAnimationFrame(this.tick);
   };
   private syncAnimation(): void {
     if (this.disposed) return;
-    cancelAnimationFrame(this.frame);
+    window.cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.lastTime = 0;
     this.controls.autoRotate = false;
     this.controls.enableDamping = !this.paused && !this.reduced;
     if (this.reduced) { this.intensity = 0; this.updateGeometry(); }
     this.render();
-    if (this.visible && !document.hidden && !this.paused && !this.reduced) this.frame = requestAnimationFrame(this.tick);
+    if (this.visible && !this.container.ownerDocument.hidden && !this.paused && !this.reduced) this.frame = window.requestAnimationFrame(this.tick);
   }
 
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
-    cancelAnimationFrame(this.frame);
+    window.cancelAnimationFrame(this.frame);
     this.resizeObserver.disconnect();
     this.themeObserver.disconnect();
     this.cleanup.forEach(clean => clean());

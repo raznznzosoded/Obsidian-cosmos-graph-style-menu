@@ -58,6 +58,7 @@ export default class FolderCosmosPlugin extends Plugin {
   onunload(): void {
     this.unloading = true;
     window.clearTimeout(this.refreshTimer);
-    this.app.workspace.detachLeavesOfType(VIEW_TYPE);
+    // Obsidian asks plugins not to detach leaves on unload: the user's layout
+    // should survive disabling or updating the plugin.
   }
 }

@@ -9,7 +9,9 @@ export interface PanelOptions {
   onSettings: (settings: CosmosSettings, rebuild: boolean) => Promise<void>;
 }
 function el<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
-  const node = document.createElement(tag);
+  // The panel is shared with the standalone browser demo, where Obsidian's
+  // createEl helper is not available.
+  const node = typeof createEl === "function" ? createEl(tag) : document.createElement(tag);
   node.className = className;
   if (text !== undefined) node.textContent = text;
   return node;
@@ -186,8 +188,9 @@ export class CosmosPanel {
     this.settings = sanitizeSettings(settings);
     this.scene?.updateSettings(this.settings);
     for (const [key, input] of this.inspectorInputs) {
-      if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = Boolean(this.settings[key]);
-      else input.value = String(this.settings[key]);
+      const value = this.settings[key];
+      if (input instanceof HTMLInputElement && input.type === "checkbox") input.checked = Boolean(value);
+      else if (typeof value === "string" || typeof value === "number") input.value = String(value);
     }
     this.updateMode();
     this.renderLegend();

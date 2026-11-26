@@ -7,7 +7,7 @@ export class CosmosSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "Folder Cosmos" });
+    new Setting(containerEl).setName("Оформление графа").setHeading();
     containerEl.createEl("p", { text: "Настоящий 3D-граф. Всё обрабатывается локально, содержимое заметок никуда не отправляется." });
     new Setting(containerEl).setName("Фон").addDropdown(dropdown => dropdown
       .addOptions({ theme: "Из темы Obsidian", dark: "Тёмный", light: "Светлый" })
@@ -39,7 +39,7 @@ export class CosmosSettingTab extends PluginSettingTab {
           this.plugin.settings[key] = value; await this.plugin.saveSettings(key === "showOrphans");
         }));
     }
-    containerEl.createEl("h3", { text: "Цвета папок" });
+    new Setting(containerEl).setName("Цвета папок").setHeading();
     containerEl.createEl("p", { text: "Задайте цвет папки в легенде графа. Сброс вернёт автоматическую палитру." });
     new Setting(containerEl).setName("Сбросить цвета папок").addButton(button => button.setButtonText("Сбросить").onClick(async () => {
       this.plugin.settings.folderColors = {}; await this.plugin.saveSettings();
@@ -47,7 +47,7 @@ export class CosmosSettingTab extends PluginSettingTab {
   }
   private slider(name: string, key: "nodeSize" | "linkOpacity" | "motion" | "glow" | "clusterSpread", min: number, max: number, step: number): void {
     new Setting(this.containerEl).setName(name).addSlider(slider => slider
-      .setLimits(min, max, step).setValue(this.plugin.settings[key]).setDynamicTooltip()
+      .setLimits(min, max, step).setValue(this.plugin.settings[key])
       .onChange(async value => { this.plugin.settings[key] = value; await this.plugin.saveSettings(); }));
   }
 }

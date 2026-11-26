@@ -1,5 +1,8 @@
 # Folder Cosmos
 
+**Folder Cosmos — a visual 3D graph plugin for Obsidian.** Notes become
+glowing nodes, links become edges, and folders become color clusters.
+
 **Folder Cosmos — визуальный плагин для Obsidian.** Он показывает ваше
 хранилище как настоящий трёхмерный граф: одна светящаяся точка — одна
 Markdown-заметка, линии — существующие ссылки, папки собираются в цветные
@@ -18,9 +21,9 @@ Markdown-заметка, линии — существующие ссылки, �
 
 ## Скачать и попробовать
 
-- [Плагин Obsidian 1.0.0 — ZIP](downloads/folder-cosmos-1.0.0.zip)
-- [Демо «Лава» — HTML](preview/cosmos-lava.html)
-- [Первое демо — HTML](preview/cosmos-demo.html)
+- [Плагин Obsidian 1.0.0 — ZIP](https://github.com/raznznzosoded/Obsidian-cosmos-graph-style-menu/releases/download/1.0.0/folder-cosmos.zip)
+- [Демо «Лава» — HTML](docs/preview/cosmos-lava.html)
+- [Первое демо — HTML](docs/preview/cosmos-demo.html)
 
 HTML-файл скачайте через **Raw / Download** и откройте в современном браузере
 с WebGL 2. GitHub сам по себе показывает исходник HTML, а не запускает его.
@@ -105,14 +108,14 @@ ENG/RUS и скрытием интерфейса. Возможности дем�
 
 ## Демонстрация без установки
 
-Откройте [`preview/cosmos-demo.html`](preview/cosmos-demo.html) в современном
+Откройте [`docs/preview/cosmos-demo.html`](docs/preview/cosmos-demo.html) в современном
 браузере (на GitHub — через **Raw / Download**). Это самодостаточная страница
 с **демонстрационными данными**, а не подключение к вашему хранилищу.
 Есть переключение темы и пересоздание сцены. Страница не отправляет сетевые запросы.
 
 ### Эксперимент «Лава»
 
-[`preview/cosmos-lava.html`](preview/cosmos-lava.html) — отдельный визуальный
+[`docs/preview/cosmos-lava.html`](docs/preview/cosmos-lava.html) — отдельный визуальный
 прототип: у каждой папки своё текущее облако светящихся частиц и опциональная
 жидкая оболочка. Регуляторы управляют небольшим хаотичным движением заметок,
 свечением, бликами, плотностью оболочки и скоростью течения.
@@ -135,14 +138,17 @@ ENG/RUS и скрытием интерфейса. Возможности дем�
 ```sh
 bun install --frozen-lockfile
 bun test
+bun run lint
 bun run build
 bun run package
 bun run demo:export
 ```
 
 Результат: `main.js`, `dist/folder-cosmos.zip` и `dist/cosmos-demo.html`.
+Сборка не зависит от Bun: скрипт `build` использует Node.js 20+ и работает
+через `npm install && npm run build`. Bun нужен для тестов и демо.
 После `bun run package` команда `bun run preview:build` обновляет готовые
-файлы в `preview/` и установочный ZIP в `downloads/`.
+файлы в `docs/preview/`.
 Для локального демонстрационного сервера:
 
 ```sh
@@ -158,53 +164,52 @@ bun run demo
 в Chromium. Ожидаемый результат — **PASS: 5**. Это отдельный тестовый стенд,
 не установочный файл плагина.
 
-## Как выложить в интернет
+## Сеть и приватность
 
-### 1. GitHub: исходники и готовый ZIP
+Плагин работает полностью локально:
 
-1. Создайте публичный репозиторий, например `folder-cosmos`.
-2. Перед публикацией замените `author` в `manifest.json` на своё имя или ник.
-   При желании добавьте `authorUrl`. Проверьте свободен ли ID `folder-cosmos`
-   в каталоге Obsidian; если нет, смените ID до первой публичной установки.
-3. Загрузите исходники, `README.md`, `LICENSE`, `manifest.json`,
-   `versions.json`, `package.json`, `bun.lock` и `.github/workflows/release.yml`.
-   `node_modules/`, `dist/` и приватное хранилище загружать не нужно.
-4. Создайте релиз с тегом **`1.0.0`**, строго как `version` в manifest,
-   **без префикса `v`**.
-5. При ручном создании релиза прикрепите отдельными файлами:
-   **`main.js`, `manifest.json`, `styles.css`**, а также ZIP и лицензии.
-   Один ZIP недостаточен для загрузчика Obsidian.
-6. Отправьте людям ссылку на релиз: ZIP уже можно устанавливать вручную.
+- не делает сетевых запросов и не загружает внешние ресурсы;
+- не собирает телеметрию и не отправляет содержимое заметок;
+- не устанавливает и не обновляет сам себя;
+- не показывает рекламу и не требует аккаунта или оплаты.
 
-В проекте есть автоматическая сборка релиза GitHub Actions:
-после загрузки исходников отправка нового тега `1.0.0` запускает тесты,
-сборку и загрузку файлов. Не создавайте тот же релиз вручную одновременно:
-workflow рассчитан на создание ещё не существующего релиза.
-Для следующих версий синхронно обновляйте `package.json`, `manifest.json`,
-добавляйте запись в `versions.json`, затем создавайте соответствующий тег.
-Публикация выполняется только вами; текущая работа ничего не загружает на GitHub.
+Он читает метаданные хранилища через API Obsidian и рисует граф на вашей
+видеокарте. Демо-страницы также не отправляют сетевые запросы. Подробнее о
+сторонних библиотеках — в [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
 
-### 2. Каталог Community Plugins
+## Публикация
 
-По актуальной официальной инструкции:
+### GitHub
 
-1. Подготовьте публичный репозиторий, README, лицензию, manifest и релиз с
-   отдельными `main.js`, `manifest.json`, `styles.css`.
-2. Проверьте [правила разработчиков](https://docs.obsidian.md/Developer+policies)
-   и [требования к плагинам](https://docs.obsidian.md/Plugins/Releasing/Submission+requirements+for+plugins).
-   Протестируйте плагин непосредственно в Obsidian на тестовом хранилище.
-3. Войдите в [community.obsidian.md](https://community.obsidian.md)
-   с аккаунтом Obsidian и привяжите аккаунт GitHub.
-4. Добавьте плагин в каталог, укажите репозиторий и исправьте замечания проверки.
-   Manifest должен находиться в корне основной ветки; ID должен быть уникальным.
-5. После прохождения проверки плагин станет доступен для установки внутри Obsidian.
+Исходники и готовые файлы находятся в публичном репозитории
+[raznznzosoded/Obsidian-cosmos-graph-style-menu](https://github.com/raznznzosoded/Obsidian-cosmos-graph-style-menu).
+Релиз с тегом **`1.0.0`** содержит отдельные `main.js`, `manifest.json`,
+`styles.css`, лицензии и ZIP. Тег должен совпадать с `version` в
+`manifest.json` без префикса `v`.
 
-Инструкция каталога может меняться:
-[официальная страница подачи плагина](https://docs.obsidian.md/plugins/releasing/submit-plugin).
-Одобрение не гарантируется; текущая сборка сама по себе не означает, что
-плагин уже опубликован или принят каталогом.
+GitHub Actions собирает релиз по тегу: запускает тесты, typecheck, сборку и
+загружает файлы. Для следующей версии синхронно обновите `package.json`,
+`manifest.json`, `versions.json`, затем отправьте новый тег.
 
-### 3. Веб-демо
+### Каталог Community Plugins
+
+Плагин подготовлен к подаче в официальный каталог. Публикация выполняется
+через [community.obsidian.md](https://community.obsidian.md):
+
+1. Войдите с аккаунтом Obsidian и привяжите GitHub-аккаунт.
+2. Нажмите **Add plugin** и выберите этот репозиторий.
+3. Автоматическая проверка запускается сразу. Если есть замечания, исправьте
+   их и выпустите новую версию с тем же тегом, что и в `manifest.json`.
+4. После успешной проверки плагин появится в каталоге и станет доступен для
+   установки внутри Obsidian.
+
+Официальные требования:
+[Developer policies](https://docs.obsidian.md/Developer+policies) и
+[Submission requirements](https://docs.obsidian.md/Plugins/Releasing/Submission+requirements+for+plugins).
+Одобрение не гарантируется; до прохождения проверки плагин не считается
+опубликованным в каталоге.
+
+### Веб-демо
 
 Для GitHub Pages можно разместить **только** `dist/cosmos-demo.html`,
 переименовав его в `index.html`. Включите Pages для папки с этим файлом.
@@ -224,8 +229,8 @@ true 3D graph with one glowing node per note, edges from real links, and color
 clusters by folder. Nested folders sit near their parents. It is visualization
 only — no AI, no note analysis, no uploads.
 
-- [Download the plugin (ZIP)](downloads/folder-cosmos-1.0.0.zip)
-- [Lava demo (HTML)](preview/cosmos-lava.html) · [First demo (HTML)](preview/cosmos-demo.html)
+- [Download the plugin (ZIP)](https://github.com/raznznzosoded/Obsidian-cosmos-graph-style-menu/releases/download/1.0.0/folder-cosmos.zip)
+- [Lava demo (HTML)](docs/preview/cosmos-lava.html) · [First demo (HTML)](docs/preview/cosmos-demo.html)
 - Open the HTML demos via **Raw / Download** in a WebGL 2 browser.
 
 Install: unpack the ZIP and place the `folder-cosmos` folder into
@@ -233,7 +238,12 @@ Install: unpack the ZIP and place the `folder-cosmos` folder into
 Desktop Obsidian 1.8.0+ with hardware acceleration is required. The Lava demo
 is a separate browser experiment and is not part of the plugin build.
 
+The plugin is fully local: no network requests, no telemetry, no note uploads,
+no ads and no self-updates. It is prepared for the official Community Plugins
+directory; publishing requires the author's Obsidian account and automated review.
+
 ## Лицензия
 
-MIT. Three.js распространяется по MIT; его уведомление поставляется
-в `THREE-LICENSE.txt` внутри установочного ZIP.
+MIT. Three.js распространяется по MIT; полный текст уведомления находится
+в [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) и в `THREE-LICENSE.txt`
+внутри установочного ZIP.
