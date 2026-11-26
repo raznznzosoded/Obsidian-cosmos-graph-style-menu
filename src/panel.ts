@@ -2,6 +2,27 @@ import { sanitizeSettings, type CosmosSettings } from "./config";
 import type { GraphData } from "./graph";
 import { CosmosScene, folderColor, MAX_EDGES } from "./scene";
 
+const englishText: Record<string, string> = {
+  "Действие": "Action", "Пауза": "Pause", "Продолжить": "Resume",
+  "Вернуть камеру": "Reset camera", "Настроить": "Settings", "Закрыть": "Close",
+  "Скрыть интерфейс": "Hide interface", "Показать интерфейс": "Show interface",
+  "Папки": "Folders", "Все папки": "All folders", "Корень хранилища": "Vault root",
+  "Оформление": "Appearance", "Фон": "Background", "Тема Obsidian": "Obsidian theme",
+  "Ночной": "Dark", "Светлый": "Light", "Палитра": "Palette",
+  "Северное сияние": "Aurora", "Пастель": "Pastel", "Насыщенная": "Vivid",
+  "Размер точек": "Node size", "Свечение": "Glow", "Движение": "Motion",
+  "Блуждание заметок": "Note wandering", "Яркость лава-частиц": "Lava particle brightness",
+  "Видимость связей": "Link visibility", "Расстояние кластеров": "Cluster spacing",
+  "Вращать камеру": "Rotate camera", "Уменьшить движение": "Reduce motion",
+  "Лава-частицы": "Lava particles", "Жидкая оболочка (до 8 папок)": "Liquid shell (up to 8 folders)",
+  "Спокойный режим": "Calm mode", "На паузе": "Paused", "Движение отключено": "Motion disabled",
+  "Тянуть — вращать · Колесо — масштаб · Клик — открыть": "Drag to rotate · Scroll to zoom · Click to open",
+  "Цвет отдельной папки меняется в легенде. Звук пока не подключён: граф пульсирует самостоятельно.": "Change folder colors in the legend. Audio is not connected.",
+  "Заметки списком": "Note list", "Корень": "Root",
+  "Пока здесь тихо": "Nothing here yet", "Сбросить фильтры": "Reset filters",
+  "Нет заметок для этого фильтра. Сбросьте поиск или добавьте Markdown-заметки в хранилище.": "No notes match this filter. Reset it or add Markdown notes to the vault.",
+};
+const russianText = Object.fromEntries(Object.entries(englishText).map(([ru, en]) => [en, ru]));
 export interface PanelOptions {
   initialVisible?: boolean;
   onSelect: (path: string, newLeaf: boolean) => void;
@@ -49,6 +70,8 @@ export class CosmosPanel {
   private searchTimer = 0;
   private settingsTimer = 0;
   private disposed = false;
+  private language: "ru" | "en" = "ru";
+  private languageButtons: HTMLButtonElement[] = [];
   private hideUiButton: HTMLButtonElement;
   private onEscape = (event: KeyboardEvent) => {
     if (event.key === "Escape" && this.root.classList.contains("cosmos-ui-hidden")) {
@@ -62,6 +85,7 @@ export class CosmosPanel {
     this.visible = options.initialVisible ?? true;
     this.settings = sanitizeSettings(settings);
     host.appendChild(this.root);
+    try { this.language = window.localStorage.getItem("folder-cosmos.language") === "en" ? "en" : "ru"; } catch { /* Storage can be unavailable. */ }
     this.hideUiButton = button("Скрыть интерфейс", () => this.setUiHidden(!this.root.classList.contains("cosmos-ui-hidden")), "cosmos-hide-ui");
     this.root.append(this.hideUiButton);
     this.root.ownerDocument.addEventListener("keydown", this.onEscape);
@@ -82,6 +106,15 @@ export class CosmosPanel {
     });
     filters.append(this.search, this.folderSelect);
     const actions = el("div", "cosmos-actions");
+    for (const language of ["ru", "en"] as const) {
+      const control = button(language.toUpperCase(), () => {
+        this.language = language;
+        try { window.localStorage.setItem("folder-cosmos.language", language); } catch { /* Ignore blocked storage. */ }
+        this.translateUi();
+      }, `cosmos-language-${language}`);
+      this.languageButtons.push(control);
+      actions.append(control);
+    }
     this.actionButton = button("Действие", () => {
       this.action = !this.action;
       this.actionButton.setAttribute("aria-pressed", String(this.action));
@@ -130,6 +163,21 @@ export class CosmosPanel {
     this.stats.setAttribute("aria-live", "polite");
     footer.append(this.stats, this.mode, el("span", "cosmos-hint", "Тянуть — вращать · Колесо — масштаб · Клик — открыть"));
     this.root.append(footer);
+    this.translateUi();
+  }
+
+  private translateUi(): void {
+    this.root.lang = this.language;
+    this.languageButtons.forEach(control => control.setAttribute("aria-pressed", String(control.textContent?.toLowerCase() === this.language)));
+    const walker = this.root.ownerDocument.createTreeWalker(this.root, NodeFilter.SHOW_TEXT);
+    const replacements = this.language === "en" ? englishText : russianText;
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      if (node.parentElement?.closest(".cosmos-folder-row, .cosmos-note")) continue;
+      const text = node.textContent?.trim() ?? "";
+      if (replacements[text]) node.textContent = node.textContent!.replace(text, replacements[text]);
+    }
+    this.search.placeholder = this.language === "en" ? "Find a note…" : "Найти заметку…";
   }
 
   private setUiHidden(hidden: boolean): void {
@@ -137,6 +185,7 @@ export class CosmosPanel {
     this.hideUiButton.textContent = hidden ? "+" : "Скрыть интерфейс";
     this.hideUiButton.setAttribute("aria-label", hidden ? "Показать интерфейс" : "Скрыть интерфейс");
     this.hideUiButton.setAttribute("aria-expanded", String(!hidden));
+    this.translateUi();
     this.hideUiButton.focus({ preventScroll: true });
   }
 
@@ -156,6 +205,7 @@ export class CosmosPanel {
       // A folder may disappear after rename/delete; reset both UI and model filter.
       queueMicrotask(() => { if (!this.disposed) this.options.onFilter(this.search.value, ""); });
     } else this.folderSelect.value = this.folder;
+    this.translateUi();
   }
 
   setData(data: GraphData, preserveCamera = true): void {
@@ -186,6 +236,7 @@ export class CosmosPanel {
         this.options.onFilter("", "");
       }));
       this.stage.append(empty);
+      this.translateUi();
       return;
     }
     try {
@@ -212,6 +263,7 @@ export class CosmosPanel {
     }
     this.updateMode();
     this.renderLegend();
+    this.translateUi();
   }
   setVisible(visible: boolean): void {
     if (this.disposed) return;
@@ -224,6 +276,7 @@ export class CosmosPanel {
   }
   private updateMode(): void {
     this.mode.textContent = this.paused ? "На паузе" : this.settings.reducedMotion ? "Движение отключено" : this.action ? "Действие" : "Спокойный режим";
+    this.translateUi();
   }
   private persist(rebuild = false): void {
     this.scene?.updateSettings(this.settings);
@@ -275,6 +328,7 @@ export class CosmosPanel {
     if (this.data.nodes.length > 80) list.append(el("p", "cosmos-small", "Первые 80 заметок. Используйте поиск для остальных."));
     notes.append(list);
     this.legendBody.append(notes);
+    this.translateUi();
   }
   private buildInspector(): void {
     const heading = el("div", "cosmos-inspector-heading");

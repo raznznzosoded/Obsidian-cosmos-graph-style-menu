@@ -21,16 +21,16 @@ Markdown-заметка, линии — существующие ссылки, �
 
 ## Скачать и попробовать
 
-- [Плагин Obsidian 1.0.0 — ZIP](https://github.com/raznznzosoded/Obsidian-cosmos-graph-style-menu/releases/download/1.0.0/folder-cosmos.zip)
+- [Плагин Obsidian 1.0.1 — ZIP](https://github.com/raznznzosoded/Obsidian-cosmos-graph-style-menu/releases/download/1.0.1/folder-cosmos.zip)
 - [Демо «Лава» — HTML](docs/preview/cosmos-lava.html)
 - [Первое демо — HTML](docs/preview/cosmos-demo.html)
 
 HTML-файл скачайте через **Raw / Download** и откройте в современном браузере
 с WebGL 2. GitHub сам по себе показывает исходник HTML, а не запускает его.
 
-**В репозитории два отдельных варианта:** устанавливаемый плагин 1.0.0
-и экспериментальное браузерное демо «Лава» с дополнительными эффектами,
-ENG/RUS и скрытием интерфейса. Возможности демо пока не перенесены в плагин.
+**В репозитории два варианта:** устанавливаемый плагин и отдельное браузерное
+демо «Лава». В плагине доступны лава-частицы, блуждание заметок, опциональная
+жидкая оболочка (до восьми папок), ENG/RUS и скрытие интерфейса.
 Ни один вариант не опубликован в каталоге Community Plugins автоматически.
 
 ## Установка в Obsidian
@@ -129,7 +129,7 @@ ENG/RUS и скрытием интерфейса. Возможности дем�
 и переливающиеся огоньки возле групп, не большое облако и не оболочка.
 Рядом регулируется их яркость.
 Собрать: `bun run demo:lava`. [Описание эксперимента](docs/LAVA-EXPERIMENT.md).
-Это не новая сборка плагина: установочный ZIP версии 1.0.0 не изменяется.
+Это отдельное демо с вымышленными данными; плагин работает с заметками Obsidian.
 
 ## Сборка из исходников
 
@@ -183,7 +183,7 @@ bun run demo
 
 Исходники и готовые файлы находятся в публичном репозитории
 [raznznzosoded/Obsidian-cosmos-graph-style-menu](https://github.com/raznznzosoded/Obsidian-cosmos-graph-style-menu).
-Релиз с тегом **`1.0.0`** содержит отдельные `main.js`, `manifest.json`,
+Релиз с тегом **`1.0.1`** содержит отдельные `main.js`, `manifest.json`,
 `styles.css`, лицензии и ZIP. Тег должен совпадать с `version` в
 `manifest.json` без префикса `v`.
 
@@ -232,7 +232,7 @@ true 3D graph with one glowing node per note, edges from real links, and color
 clusters by folder. Nested folders sit near their parents. It is visualization
 only — no AI, no note analysis, no uploads.
 
-- [Download the plugin (ZIP)](https://github.com/raznznzosoded/Obsidian-cosmos-graph-style-menu/releases/download/1.0.0/folder-cosmos.zip)
+- [Download the plugin (ZIP)](https://github.com/raznznzosoded/Obsidian-cosmos-graph-style-menu/releases/download/1.0.1/folder-cosmos.zip)
 - [Lava demo (HTML)](docs/preview/cosmos-lava.html) · [First demo (HTML)](docs/preview/cosmos-demo.html)
 - Open the HTML demos via **Raw / Download** in a WebGL 2 browser.
 

@@ -1,7 +1,7 @@
 {
   "id": "folder-cosmos",
   "name": "Folder Cosmos",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "minAppVersion": "1.8.0",
   "description": "Explore your notes in a living 3D graph, clustered by folder, with customizable colors and an animated Action mode.",
   "author": "raznznzosoded",
